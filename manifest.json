@@ -1,0 +1,16 @@
+{
+  "name": "Lexicon — A Literary Dictionary",
+  "short_name": "Lexicon",
+  "description": "A literary dictionary for advanced English learners: succinct definitions, one well-chosen sentence, etymology, roots and suffixes, with offline storage and spaced-repetition practice.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f7f3ec",
+  "theme_color": "#1a1410",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

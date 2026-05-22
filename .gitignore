@@ -1,0 +1,24 @@
+# ── Personal / sensitive — never publish ───────────────────
+# Supabase CLI local state: contains YOUR linked project reference
+supabase/.temp/
+supabase/.branches/
+
+# Environment files, if you ever add any
+.env
+.env.*
+
+# Word/study-data backups exported from the app (your personal data)
+lexicon-backup-*.json
+
+# ── OS / editor junk ───────────────────────────────────────
+.DS_Store
+**/.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# ── Tooling ────────────────────────────────────────────────
+node_modules/
+package.json
+package-lock.json
+npm-debug.log*
