@@ -1,6 +1,6 @@
 /* Lexicon service worker — caches the app shell for offline use.
    Bump CACHE version whenever app files change to force an update. */
-const CACHE = "lexicon-v3";
+const CACHE = "lexicon-v4";
 const SHELL = [
   "./",
   "./index.html",

@@ -106,7 +106,7 @@ That's it. Look up a word and you're off.
 - **Everything already saved works fully offline** — reading, history, the roots dashboard, and quizzes.
 - **Sync** happens automatically on launch and whenever you come back online. The indicator dot at top-right is green when synced, amber when local-only.
 - **Search** — a short definition, one literary sentence drawn from even-handed literary and journalistic sources, a cultured paragraph, and the roots + suffixes. Tap **►** to hear the word. (You can tune the style by editing the system prompt in `supabase/functions/generate-entry/index.ts`.)
-- **History** — every lookup, grouped by day. Tap any word to reopen it. Tap **Edit** (top-right) to reveal a 🗑 on each row; deleting a row erases that word *everywhere* — its entry, all its history, its place in the Roots dashboard, and its quiz material — and the deletion propagates to your other device on the next sync.
+- **History** — your word-book: one row per word, grouped by the day you first looked it up (revisiting a word never moves it). Tap any word to reopen it. Tap **Edit** (top-right) to reveal a 🗑 on each row; deleting a row erases that word *everywhere* — its entry, all its history, its place in the Roots dashboard, and its quiz material — and the deletion propagates to your other device on the next sync.
 - **Roots** — your words grouped by **semantic field** (conflict, movement, emotion…), then by root. Tap a root to expand its words.
 - **Practice** — *Review due words* runs spaced repetition (rate yourself Again/Hard/Good/Easy to schedule the next review); *Quiz me on everything* and per-field quizzes run fill-in-the-blank, synonym/antonym, and analogy questions, all offline.
 
@@ -143,6 +143,14 @@ This is built as a **single-user personal tool**, so the database lets the publi
 - **"Model not found"** — Anthropic retired that model name; set `ENTRY_MODEL` to a current one (Step 4 note).
 - **Phone won't install / no offline** — make sure you're on the `https://` Netlify URL, not a raw file path.
 - **Changes to the app files don't show up** — bump the `CACHE` version string in `service-worker.js` and redeploy; the service worker caches aggressively.
+
+## What's new in this version
+
+**Few-shot prompting via the assistant-turn technique.** The Edge Function no longer relies on system-prompt rules alone. It now sends Claude three complete demonstration entries as prior conversation turns, each one a real `tool_use` block invoking the `emit_entry` tool with a fully populated entry. Why: prose rules *describe* the output, but the model still has to translate description into a tool call, and that translation is where format drift and inconsistent register creep in. Assistant-turn demonstrations sit in the exact position and format the model's own reply will occupy, so it pattern-matches structure and tone far more reliably than XML examples embedded in the system prompt. As a bonus, the system prompt and demo turns are identical on every request, which makes them prompt-cache friendly. The demonstration entries (`luminous`, `evoke`, `candor`) are original content written for this project — edit them to steer the house style; they influence output more than the prose rules do.
+
+**History is now a word-book.** The History tab previously rendered from the `lookups` log table. Because each lookup row carries a foreign key to its entry, pushing both at the same moment could race: if the lookup reached the database before its parent entry, it was rejected, and words silently went missing from History on other devices. History now renders from `entries` — the same reliably-synced store that powers Roots and Practice — showing one row per word, anchored to the day it was first looked up (revisiting a word never reorders it). The push ordering was also fixed (`await` the entry push before logging the lookup) so the underlying log stays healthy too.
+
+**Model verification.** The function now logs and echoes which model actually served each request (`model` field in the response, visible in your browser's Network tab) so you can confirm an `ENTRY_MODEL` change took effect. Note for newer Anthropic models (the Fable/Mythos tier): they reject the `temperature` parameter, so the function does not send one — style consistency comes from the few-shot examples instead.
 
 ## Credits & inspiration
 

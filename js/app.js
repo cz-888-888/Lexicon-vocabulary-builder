@@ -77,7 +77,10 @@ async function lookup(word) {
     const data = await generateEntry(word);
     const entry = normalizeEntry(data);
     await db.putEntry(entry);
-    pushEntry(entry);
+    // Land the entry remotely BEFORE the lookup: the lookup row carries a
+    // foreign key to entries(id), so pushing them in parallel can race and
+    // get the lookup rejected. Awaiting here keeps the search log healthy.
+    await pushEntry(entry);
     await logLookup(entry.word, entry.id);
     showEntry(entry);
     setStatus("Saved offline.");

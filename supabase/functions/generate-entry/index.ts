@@ -39,7 +39,7 @@ const SEMANTIC_FIELDS = [
 
 const SYSTEM = `You are a lexicographer and etymologist writing entries for an advanced (C1) English learner who studies vocabulary through its classical Greek and Latin roots. Your job is to produce ONE entry for the requested word, returned through the "emit_entry" tool.
 
-Follow this house style EXACTLY.
+Follow this house style EXACTLY. The example entries shown in the conversation demonstrate the required shape and register.
 
 1. PRONUNCIATION — a clear phonetic respelling, e.g. \\'lü-mə-nəs\\. Wrap in backslashes as shown.
 
@@ -145,6 +145,214 @@ const ENTRY_TOOL = {
   },
 };
 
+// ---------------------------------------------------------------
+//  Few-shot examples, delivered via the "assistant-turn" technique.
+//
+//  Why: prose rules in a system prompt describe the output, but the
+//  model still has to translate description into a tool call, and
+//  that translation step is where format drift and inconsistent
+//  register creep in. Showing complete prior assistant turns that
+//  each contain a tool_use block invoking emit_entry puts the
+//  demonstration in the exact position and format the model's own
+//  reply will occupy, so it pattern-matches structure and tone far
+//  more reliably. It also plays well with prompt caching: the
+//  system prompt and demo turns are stable across requests, only
+//  the final user turn changes.
+//
+//  The entries below are original demonstration content written
+//  for this project.
+// ---------------------------------------------------------------
+const FEW_SHOT_EXAMPLES: Array<{ word: string; id: string; input: unknown }> = [
+  {
+    word: "luminous",
+    id: "toolu_ex_luminous_01",
+    input: {
+      word: "luminous",
+      pronunciation: "\\'lü-mə-nəs\\",
+      part_of_speech: "adjective",
+      senses: [
+        "Giving off or full of light; glowing.",
+        "Clear and easily understood.",
+      ],
+      example: {
+        sentence: "The harbor at dusk turned luminous, every window holding its own small fire.",
+        source: "original",
+      },
+      paragraph: "Luminous describes things that seem to hold light inside them rather than merely reflect it: a luminous moon, a luminous watch dial, a luminous complexion. The Latin root lumen means light, and it glows through a whole family of English words. A luminary is a person who shines in their field. To illuminate a room, or a difficult subject, is to fill it with light. Writers earn the word when their prose is luminous, meaning so clear it seems lit from within.",
+      roots: [
+        {
+          root: "LUC/LUMEN",
+          meaning: "light",
+          explanation: "Latin lumen (light) and lucere (to shine). The same root gives lucid (clear-minded), translucent (letting light through), and luminary (a shining figure).",
+        },
+      ],
+      affixes: [
+        {
+          affix: "-ous",
+          type: "suffix",
+          meaning: "an adjective-forming suffix meaning 'full of' or 'having the quality of'.",
+        },
+      ],
+      related_words: ["luminary", "illuminate", "lucid", "translucent"],
+      semantic_field: "perception",
+      quiz: {
+        fill_blank: {
+          sentence: "Her explanation was so ____ that even the newcomers followed every step.",
+          answer: "luminous",
+        },
+        synonyms: ["glowing", "radiant", "lucid", "brilliant"],
+        antonyms: ["dim", "murky", "obscure"],
+        analogy: {
+          a: "luminous",
+          b: "dark",
+          c: "audible",
+          answer: "silent",
+          relation: "adjective : its opposite condition",
+          options: ["silent", "loud", "bright", "clear"],
+        },
+      },
+    },
+  },
+  {
+    word: "evoke",
+    id: "toolu_ex_evoke_01",
+    input: {
+      word: "evoke",
+      pronunciation: "\\i-'vōk\\",
+      part_of_speech: "verb",
+      senses: [
+        "To call a memory, feeling, or image into the mind.",
+      ],
+      example: {
+        sentence: "A single bar of the old song could evoke the whole summer: the heat, the road, the friends now scattered.",
+        source: "original",
+      },
+      paragraph: "Evoke is built on the Latin vocare, to call, so to evoke something is literally to call it out of hiding. Smells are famous for it: bread baking, chalk dust, a certain perfume. Notice that evoke is gentler than its cousins. To invoke a law or a god is to call on it deliberately; to provoke someone is to call out their anger. What you evoke arrives on its own, summoned but not commanded. The adjective evocative praises anything, a photograph, a phrase, a chord, that does this calling especially well.",
+      roots: [
+        {
+          root: "VOC/VOK",
+          meaning: "voice; to call",
+          explanation: "Latin vocare (to call) and vox (voice). It sounds through vocal, vocation (a calling), invoke, provoke, and advocate (one who speaks for another).",
+        },
+      ],
+      affixes: [
+        {
+          affix: "e-",
+          type: "prefix",
+          meaning: "a form of Latin ex-, meaning 'out of' or 'from'; to evoke is to call something out.",
+        },
+      ],
+      related_words: ["evocative", "invoke", "provoke", "vocation", "advocate"],
+      semantic_field: "mind & thought",
+      quiz: {
+        fill_blank: {
+          sentence: "The museum's single room of photographs managed to ____ an entire vanished city.",
+          answer: "evoke",
+        },
+        synonyms: ["summon", "conjure", "elicit"],
+        antonyms: ["suppress", "stifle"],
+        analogy: {
+          a: "evoke",
+          b: "memory",
+          c: "kindle",
+          answer: "flame",
+          relation: "verb : what it brings into being",
+          options: ["flame", "ash", "wood", "smoke"],
+        },
+      },
+    },
+  },
+  {
+    word: "candor",
+    id: "toolu_ex_candor_01",
+    input: {
+      word: "candor",
+      pronunciation: "\\'kan-dər\\",
+      part_of_speech: "noun",
+      senses: [
+        "Honest, open, and sincere expression; frankness.",
+      ],
+      example: {
+        sentence: "With unusual candor, the minister admitted that the policy had failed and that he had known it for a year.",
+        source: "original",
+      },
+      paragraph: "Candor comes from the Latin candere, to shine or glow white, and the idea of whiteness as purity still sits inside the word: speech with candor is speech with nothing hidden. The same root gives candid, as in a candid answer or a candid photograph, one that catches people as they really are. It also gives candidate, because office-seekers in ancient Rome wore togas whitened with chalk to signal their supposed honesty. Use candor for openness that carries a little courage: we admire a friend's candor precisely because the truth was not the easy thing to say.",
+      roots: [
+        {
+          root: "CAND",
+          meaning: "to shine, glow white",
+          explanation: "Latin candere. It gives candid (frank), candidate (from the whitened togas of Roman office-seekers), and incandescent (glowing with heat).",
+        },
+      ],
+      affixes: [
+        {
+          affix: "-or",
+          type: "suffix",
+          meaning: "a noun-forming suffix naming a quality or state, as in valor and fervor.",
+        },
+      ],
+      related_words: ["candid", "candidate", "incandescent", "frankness"],
+      semantic_field: "communication",
+      quiz: {
+        fill_blank: {
+          sentence: "The report's ____ surprised everyone who expected the usual careful evasions.",
+          answer: "candor",
+        },
+        synonyms: ["frankness", "openness", "honesty", "directness"],
+        antonyms: ["evasiveness", "dissembling", "guardedness"],
+        analogy: {
+          a: "candor",
+          b: "evasiveness",
+          c: "courage",
+          answer: "cowardice",
+          relation: "virtue : its opposing vice",
+          options: ["cowardice", "bravery", "honesty", "fear"],
+        },
+      },
+    },
+  },
+];
+
+// Build the messages array. Each demo is: [user asks about demo word]
+// → [assistant tool_use with the completed entry] → [user tool_result +
+// next request]. The final user turn asks about the real word. The
+// tool_result acknowledgements are required by the Messages API when
+// an assistant turn contains a tool_use block.
+function buildMessages(word: string) {
+  const msgs: any[] = [];
+  for (let i = 0; i < FEW_SHOT_EXAMPLES.length; i++) {
+    const ex = FEW_SHOT_EXAMPLES[i];
+    if (i === 0) {
+      msgs.push({
+        role: "user",
+        content: `Write the dictionary entry for the word: "${ex.word}".`,
+      });
+    }
+    msgs.push({
+      role: "assistant",
+      content: [
+        { type: "tool_use", id: ex.id, name: "emit_entry", input: ex.input },
+      ],
+    });
+    const isLast = i === FEW_SHOT_EXAMPLES.length - 1;
+    const nextText = isLast
+      ? `Write the dictionary entry for the word: "${word}".`
+      : `Write the dictionary entry for the word: "${FEW_SHOT_EXAMPLES[i + 1].word}".`;
+    msgs.push({
+      role: "user",
+      content: [
+        {
+          type: "tool_result",
+          tool_use_id: ex.id,
+          content: [{ type: "text", text: "OK." }],
+        },
+        { type: "text", text: nextText },
+      ],
+    });
+  }
+  return msgs;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "Use POST." }, 405);
@@ -171,12 +379,13 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         model: MODEL,
         max_tokens: 2000,
+        // Note: do not add `temperature` here — newer Anthropic models
+        // (e.g. the Fable/Mythos tier) reject it with a 400. Style
+        // consistency comes from the few-shot examples instead.
         system: SYSTEM,
         tools: [ENTRY_TOOL],
         tool_choice: { type: "tool", name: "emit_entry" },
-        messages: [
-          { role: "user", content: `Write the dictionary entry for the word: "${word}".` },
-        ],
+        messages: buildMessages(word),
       }),
     });
 
@@ -186,6 +395,10 @@ Deno.serve(async (req) => {
     }
 
     const data = await resp.json();
+    // Log + echo which model actually ran, so you can verify an
+    // ENTRY_MODEL change took effect (check the function logs, or the
+    // "model" field of the response in your browser's Network tab).
+    console.log(`[lexicon] configured=${MODEL} anthropic-returned=${data.model}`);
     const toolUse = (data.content ?? []).find(
       (b: any) => b.type === "tool_use" && b.name === "emit_entry",
     );
@@ -193,7 +406,7 @@ Deno.serve(async (req) => {
       return json({ error: "Model did not return a structured entry.", raw: data }, 502);
     }
 
-    return json({ entry: toolUse.input });
+    return json({ entry: toolUse.input, model: data.model });
   } catch (e) {
     return json({ error: "Unexpected server error.", detail: String(e) }, 500);
   }
